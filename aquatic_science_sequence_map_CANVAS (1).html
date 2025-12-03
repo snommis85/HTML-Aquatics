@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aquatic Science Scope and Sequence Map</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: 2px solid #333;
+        }
+        
+        .foundation { background: #3498db; }
+        .systems { background: #2ecc71; }
+        .organisms { background: #f39c12; }
+        .impact { background: #e74c3c; }
+        .ongoing { background: #9b59b6; }
+        
+        .sequence-flow {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .unit-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .unit-box {
+            flex: 1;
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid #333;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .unit-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+        
+        .unit-number {
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: #2c3e50;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .unit-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            margin-top: 5px;
+        }
+        
+        .unit-duration {
+            font-size: 0.85em;
+            color: #7f8c8d;
+            margin-bottom: 12px;
+            font-style: italic;
+        }
+        
+        .unit-focus {
+            font-size: 0.95em;
+            color: #34495e;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .unit-building {
+            font-size: 0.85em;
+            color: #16a085;
+            background: #d5f4e6;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+        
+        .arrow {
+            font-size: 3em;
+            color: #34495e;
+            text-align: center;
+            margin: -10px 0;
+        }
+        
+        .ongoing-box {
+            margin-top: 40px;
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px dashed #9b59b6;
+            background: #f3e5f5;
+            text-align: center;
+        }
+        
+        .ongoing-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #6a1b9a;
+            margin-bottom: 15px;
+        }
+        
+        .ongoing-description {
+            color: #4a148c;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        /* Tooltip styles - Canvas-optimized with proper layering */
+        .unit-box {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .unit-box:hover {
+            z-index: 9999;
+        }
+        
+        .tooltip {
+            position: fixed;
+            background: white;
+            border: 3px solid #2c3e50;
+            border-radius: 15px;
+            padding: 20px;
+            width: 420px;
+            max-width: 90vw;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            z-index: 99999;
+            display: none;
+            pointer-events: none;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: fadeIn 0.2s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50%) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(-50%) scale(1);
+            }
+        }
+        
+        .unit-box:hover .tooltip {
+            display: block;
+        }
+        
+        /* Alternative positioning for mobile and smaller screens */
+        @media (max-width: 1200px) {
+            .tooltip {
+                left: 50%;
+                right: auto;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                width: 90vw;
+                max-width: 400px;
+            }
+            
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translate(-50%, -50%) scale(0.95);
+                }
+                to {
+                    opacity: 1;
+                    transform: translate(-50%, -50%) scale(1);
+                }
+            }
+        }
+        
+        .tooltip-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+        
+        .tooltip-content {
+            color: #34495e;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+        
+        .tooltip-section {
+            margin-bottom: 10px;
+        }
+        
+        .tooltip-section strong {
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .tooltip-hook {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 8px 12px;
+            margin-top: 12px;
+            font-size: 0.9em;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8em; }
+            .unit-box { padding: 20px; }
+            .unit-title { font-size: 1.1em; }
+            .legend { gap: 15px; }
+            .tooltip { width: 300px; font-size: 0.85em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌊 Aquatic Science Scope & Sequence</h1>
+        <p class="subtitle">A Year-Long Journey Through Aquatic Ecosystems</p>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box foundation"></div>
+                <span>Foundation Concepts</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box systems"></div>
+                <span>Physical Systems</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box organisms"></div>
+                <span>Biological Concepts</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box impact"></div>
+                <span>Human Impact</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box ongoing"></div>
+                <span>Ongoing Integration</span>
+            </div>
+        </div>
+        
+        <div class="sequence-flow">
+            <!-- Unit 1 -->
+            <div class="unit-container">
+                <div class="unit-box foundation">
+                    <div class="unit-number">UNIT 1</div>
+                    <div class="unit-title">The Foundation - Water as the Universal Solvent</div>
+                    <div class="unit-duration">2-3 weeks</div>
+                    <div class="unit-focus">
+                        <strong>Focus:</strong> Water molecule properties, polarity, density, adhesion, cohesion, surface tension, heat capacity
+                    </div>
+                    <div class="unit-building">
+                        🎯 Starting Point: Understanding what makes water unique
+                    </div>
+                    <div class="tooltip">
+                        <div class="tooltip-title">Unit 1: The Foundation</div>
+                        <div class="tooltip-content">
+                            <div class="tooltip-section">
+                                <strong>What Students Learn:</strong>
+                                Students explore water's molecular structure and discover why its unique properties make it the "universal solvent." They investigate how polarity, hydrogen bonding, and molecular shape create properties like surface tension, high heat capacity, and density anomalies.
+                            </div>
+                            <div class="tooltip-section">
+                                <strong>Key Activities:</strong>
+                                Surface tension demonstrations, ice density experiments, solubility challenges, molecular modeling
+                            </div>
+                            <div class="tooltip-hook">
+                                💡 Engagement Hook: Students can see and feel the phenomena - walking on water (surface tension), why ice floats, and how substances dissolve
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <!-- Unit 2 -->
+            <div class="unit-container">
+                <div class="unit-box foundation">
+                    <div class="unit-number">UNIT 2</div>
+                    <div class="unit-title">Mapping the Aquatic World</div>
+                    <div class="unit-duration">2 weeks</div>
+                    <div class="unit-focus">
+                        <strong>Focus:</strong> Types of aquatic ecosystems (freshwater, brackish, marine), life zones, watersheds
+                    </div>
+                    <div class="unit-building">
+                        ⬆️ Builds on: Applying water properties to categorize ecosystem types
+                    </div>
+                    <div class="tooltip">
+                        <div class="tooltip-title">Unit 2: Mapping the Aquatic World</div>
+                        <div class="tooltip-content">
+                            <div class="tooltip-section">
+                                <strong>What Students Learn:</strong>
+                                Students classify aquatic ecosystems based on salinity and other properties. They map different life zones (littoral, pelagic, benthic) and understand how water moves through local watersheds. This unit establishes the vocabulary and ecosystem framework for the entire course.
+                            </div>
+                            <div class="tooltip-section">
+                                <strong>Key Activities:</strong>
+                                Local watershed mapping, virtual field trips, ecosystem classification exercises, establishing baseline data collection sites
+                            </div>
+                            <div class="tooltip-hook">
+                                💡 Engagement Hook: Visit or virtually explore local ponds, rivers, or coastal areas. Begin collecting data from a nearby aquatic ecosystem
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <!-- Unit 3 -->
+            <div class="unit-container">
+                <div class="unit-box systems">
+                    <div class="unit-number">UNIT 3</div>
+                    <div class="unit-title">The Physical World of Aquatic Systems</div>
+                    <div class="unit-duration">3 weeks</div>
+                    <div class="unit-focus">
+                        <strong>Focus:</strong> Fluid dynamics, pressure, currents, upwelling, turnover, erosion, geologic features
+                    </div>
+                    <div class="unit-building">
+                        ⬆️ Builds on: Physical processes that shape and maintain different ecosystem types
+                    </div>
+                    <div class="tooltip">
+                        <div class="tooltip-title">Unit 3: The Physical World</div>
+                        <div class="tooltip-content">
+                            <div class="tooltip-section">
+                                <strong>What Students Learn:</strong>
+                                Students investigate how physical forces shape aquatic environments. They explore fluid dynamics, hydrostatic pressure, buoyancy, and how currents interact with geologic features. They learn why upwelling occurs and how lake turnover happens seasonally.
+                            </div>
+                            <div class="tooltip-section">
+                                <strong>Key Activities:</strong>
+                                Build watershed models, conduct buoyancy experiments, simulate ocean currents, analyze how erosion shapes river systems
+                            </div>
+                            <div class="tooltip-hook">
+                                💡 Engagement Hook: Hands-on models showing how water flows, erodes, and deposits sediments. Students predict and test how physical forces create the features they see in real ecosystems
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <!-- Unit 4 -->
+            <div class="unit-container">
+                <div class="unit-box organisms">
+                    <div class="unit-number">UNIT 4</div>
+                    <div class="unit-title">Energy, Matter, and Life</div>
+                    <div class="unit-duration">3-4 weeks</div>
+                    <div class="unit-focus">
+                        <strong>Focus:</strong> Food webs/chains/pyramids, energy flow, matter cycling, gas solubility, organism interdependence
+                    </div>
+                    <div class="unit-building">
+                        ⬆️ Builds on: How organisms obtain energy within physical environments
+                    </div>
+                    <div class="tooltip">
+                        <div class="tooltip-title">Unit 4: Energy, Matter, and Life</div>
+                        <div class="tooltip-content">
+                            <div class="tooltip-section">
+                                <strong>What Students Learn:</strong>
+                                Students trace energy flow through aquatic food webs and understand how matter cycles through ecosystems. They explore how dissolved oxygen and carbon dioxide levels affect organism survival and learn about the interdependence of producers, consumers, and decomposers.
+                            </div>
+                            <div class="tooltip-section">
+                                <strong>Key Activities:</strong>
+                                Construct food webs from local ecosystems, dissolved oxygen testing, energy pyramid calculations, gas solubility experiments
+                            </div>
+                            <div class="tooltip-hook">
+                                💡 Engagement Hook: Students become "energy detectives" tracking how energy from the sun becomes the food that sustains entire aquatic ecosystems
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <!-- Unit 5 -->
+            <div class="unit-container">
+                <div class="unit-box organisms">
+                    <div class="unit-number">UNIT 5</div>
+                    <div class="unit-title">Cycles That Connect Everything</div>
+                    <div class="unit-duration">2-3 weeks</div>
+                    <div class="unit-focus">
+                        <strong>Focus:</strong> Biogeochemical cycles, El Niño/La Niña, tidal cycles, population cycles, climate interactions
+                    </div>
+                    <div class="unit-building">
+                        ⬆️ Builds on: How materials and energy move through systems over time
+                    </div>
+                    <div class="tooltip">
+                        <div class="tooltip-title">Unit 5: Cycles That Connect Everything</div>
+                        <div class="tooltip-content">
+                            <div class="tooltip-section">
+                                <strong>What Students Learn:</strong>
+                                Students discover how biogeochemical cycles (carbon, nitrogen, water, nutrients) connect all parts of aquatic ecosystems. They explore how climate patterns like El Niño affect aquatic systems and how tidal cycles influence intertidal organisms. Population cycles reveal temporal patterns in nature.
+                            </div>
+                            <div class="tooltip-section">
+                                <strong>Key Activities:</strong>
+                                Track real-time El Niño data, correlate moon phases with tides, analyze seasonal population data, model nitrogen cycle
+                            </div>
+                            <div class="tooltip-hook">
+                                💡 Engagement Hook: Connect local observations to global patterns - why do populations surge certain months? How do distant ocean currents affect local weather?
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <!-- Unit 6 -->
+            <div class="unit-container">
+                <div class="unit-box systems">
+                    <div class="unit-number">UNIT 6</div>
+                    <div class="unit-title">Earth Systems - The Big Picture</div>
+                    <div class="unit-duration">2-3 weeks</div>
+                    <div class="unit-focus">
+                        <strong>Focus:</strong> Atmosphere, geosphere, hydrosphere, biosphere interactions, feedback loops, data analysis with technology
+                    </div>
+                    <div class="unit-building">
+                        ⬆️ Builds on: Synthesizing all systems to understand complex interactions
+                    </div>
+                    <div class="tooltip">
+                        <div class="tooltip-title">Unit 6: Earth Systems - The Big Picture</div>
+                        <div class="tooltip-content">
+                            <div class="tooltip-section">
+                                <strong>What Students Learn:</strong>
+                                Students synthesize their learning to understand how atmosphere, geosphere, hydrosphere, and biosphere interact in complex ways. They explore positive and negative feedback loops and use real technology (GIS, satellite data, GPS) to analyze environmental data like professional scientists.
+                            </div>
+                            <div class="tooltip-section">
+                                <strong>Key Activities:</strong>
+                                Analyze satellite imagery, use GIS mapping tools, create system interaction diagrams, identify feedback loops in real data
+                            </div>
+                            <div class="tooltip-hook">
+                                💡 Engagement Hook: Use the same tools as NASA scientists! Access real satellite data and GPS coordinates to study aquatic systems from space
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <!-- Unit 7 -->
+            <div class="unit-container">
+                <div class="unit-box organisms">
+                    <div class="unit-number">UNIT 7</div>
+                    <div class="unit-title">Survival Strategies - Adaptations</div>
+                    <div class="unit-duration">2 weeks</div>
+                    <div class="unit-focus">
+                        <strong>Focus:</strong> Organism adaptations, dichotomous keys, freshwater vs. marine organism comparisons
+                    </div>
+                    <div class="unit-building">
+                        ⬆️ Builds on: How specific traits allow organisms to thrive in different conditions
+                    </div>
+                    <div class="tooltip">
+                        <div class="tooltip-title">Unit 7: Survival Strategies</div>
+                        <div class="tooltip-content">
+                            <div class="tooltip-section">
+                                <strong>What Students Learn:</strong>
+                                Students explore how organisms have evolved specific adaptations to survive in their aquatic environments. They compare freshwater and marine adaptations, understanding why gills work differently in different salinities and how body structures reflect environmental pressures.
+                            </div>
+                            <div class="tooltip-section">
+                                <strong>Key Activities:</strong>
+                                Dissection labs, create dichotomous keys, adaptation card sorts, biomimicry design challenges
+                            </div>
+                            <div class="tooltip-hook">
+                                💡 Engagement Hook: Hands-on organism examination and biomimicry - can we design human technology inspired by aquatic adaptations?
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <!-- Unit 8 -->
+            <div class="unit-container">
+                <div class="unit-box impact">
+                    <div class="unit-number">UNIT 8</div>
+                    <div class="unit-title">Our Aquatic Footprint - Human Impacts</div>
+                    <div class="unit-duration">3-4 weeks</div>
+                    <div class="unit-focus">
+                        <strong>Focus:</strong> Population growth impacts, pollution, invasive species, eutrophication, laws/policies, restoration, human water use
+                    </div>
+                    <div class="unit-building">
+                        ⬆️ Builds on: Applying ALL previous learning to real-world problems and solutions
+                    </div>
+                    <div class="tooltip">
+                        <div class="tooltip-title">Unit 8: Our Aquatic Footprint</div>
+                        <div class="tooltip-content">
+                            <div class="tooltip-section">
+                                <strong>What Students Learn:</strong>
+                                Students apply everything they've learned to analyze how humans impact aquatic systems. They investigate pollution, invasive species, overfishing, and habitat destruction while also exploring restoration efforts and environmental policies. They analyze their local watershed's health and propose solutions.
+                            </div>
+                            <div class="tooltip-section">
+                                <strong>Key Activities:</strong>
+                                Case study analysis, policy debates, design restoration plans, analyze local water quality issues, evaluate laws like the Clean Water Act
+                            </div>
+                            <div class="tooltip-hook">
+                                💡 Engagement Hook: Real-world problem solving - students become environmental consultants proposing solutions to actual local issues
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ongoing Component -->
+        <div class="ongoing-box">
+            <div class="ongoing-title">🔬 Integrated Throughout All Units: Field Studies & Data Collection</div>
+            <div class="ongoing-description">
+                <strong>Ongoing Activities:</strong> Establish baseline measurements in Unit 2 • Monthly data collection (pH, salinity, temperature, dissolved oxygen, turbidity) • Document seasonal changes and organism behavior • Analyze producer/consumer/decomposer relationships • Synthesize cumulative data in Units 6 and 8
+                <br><br>
+                <em>This continuous thread connects theory to practice and reinforces concepts across the entire course.</em>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #ecf0f1; border-radius: 10px; text-align: center;">
+            <strong style="color: #2c3e50; font-size: 1.1em;">Key Design Principle:</strong>
+            <p style="color: #34495e; margin-top: 10px; line-height: 1.6;">
+                Each unit builds systematically on previous knowledge, moving from concrete to abstract, non-living to living, and understanding to application. Students are never learning isolated facts but developing increasingly sophisticated understanding.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
